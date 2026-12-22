@@ -1,0 +1,68 @@
+{
+  "name": "nodeswift",
+  "version": "1.2.0",
+  "description": "NodeSwift 节点一键通 - 万能 VPS 自建节点一键部署与连接工具",
+  "main": "electron/main.js",
+  "author": "NodeSwift",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "prepare:assets": "node scripts/download-singbox.js && node scripts/generate-icons.js",
+    "test": "node --test test/*.test.js",
+    "build": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ssh2": "^1.16.0"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.nodeswift.app",
+    "productName": "NodeSwift节点一键通",
+    "copyright": "Copyright © 2026 NodeSwift",
+    "directories": {
+      "output": "dist",
+      "buildResources": "resources"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/bin",
+        "to": "bin",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "resources/rules",
+        "to": "rules",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "resources/icons",
+        "to": "icons",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "icon": "resources/icons/app.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "NodeSwift-节点一键通-绿色版.exe"
+    },
+    "asarUnpack": [
+      "node_modules/ssh2/**/*"
+    ]
+  }
+}

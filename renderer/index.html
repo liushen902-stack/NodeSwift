@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>NodeSwift 节点一键通</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 左侧导航栏 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <rect width="32" height="32" rx="8" fill="url(#ns-grad)" />
+            <path d="M10 22V10L22 22V10" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="22" cy="10" r="2.6" fill="#5EEAD4" />
+            <defs>
+              <linearGradient id="ns-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0F766E" />
+                <stop offset="1" stop-color="#112D4E" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">NodeSwift</span>
+          <span class="brand-sub">节点一键通</span>
+        </div>
+      </div>
+
+      <nav class="nav" role="navigation" aria-label="主导航">
+        <button class="nav-item active" data-view="home" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v10" />
+            <path d="M18.4 6.6a9 9 0 1 1-12.77.04" />
+          </svg>
+          <span>连接与节点</span>
+        </button>
+        <button class="nav-item" data-view="deploy" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="7" rx="2" />
+            <rect x="2" y="14" width="20" height="7" rx="2" />
+            <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
+            <line x1="6" y1="17.5" x2="6.01" y2="17.5" />
+          </svg>
+          <span>一键部署 VPS</span>
+        </button>
+        <button class="nav-item" data-view="mobile" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1" />
+          </svg>
+          <span>手机扫码与帮助</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-summary" id="sidebarStatus">
+          <span class="status-indicator" id="sidebarDot"></span>
+          <span class="status-label" id="sidebarStatusText">未连接</span>
+        </div>
+        <button class="text-btn" id="openSettingsBtn" type="button">设置与网络修复</button>
+      </div>
+    </aside>
+
+    <!-- 主工作区 -->
+    <main class="workspace">
+      <!-- 视图 1：连接与节点 -->
+      <section class="view active" id="view-home" aria-label="连接与节点">
+        <div class="conflict-banner hidden" id="tunWarningBanner" role="alert">
+          <div class="conflict-text" id="tunWarningText"></div>
+          <button type="button" class="ghost-btn" id="recheckTunBtn">重新检测</button>
+        </div>
+
+        <div class="connect-stage" id="connectStage">
+          <div class="connect-top">
+            <div class="connect-info">
+              <h1 class="stage-title" id="stageTitle">尚未配置节点</h1>
+              <p class="stage-subtitle" id="stageSubtitle">买完丽萨主机或任意 Linux VPS 后，点击右侧「去部署 VPS」即可 1 分钟自动配好。</p>
+              <div class="stage-meta" id="stageMeta"></div>
+            </div>
+
+            <div class="connect-controls">
+              <div class="segmented" role="radiogroup" aria-label="代理分流模式">
+                <button type="button" class="seg-btn active" data-mode="smart" aria-checked="true">智能分流</button>
+                <button type="button" class="seg-btn" data-mode="global" aria-checked="false">全局模式</button>
+              </div>
+              <button type="button" class="primary-cta connect-btn" id="connectBtn">
+                <span class="connect-btn-label" id="connectBtnText">去部署 VPS</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="protection-bar">
+            <div class="protection-item">
+              <label class="switch">
+                <input type="checkbox" id="tunModeSwitch" />
+                <span class="slider"></span>
+              </label>
+              <div class="protection-text">
+                <span class="protection-title">TUN 防泄露模式</span>
+                <span class="protection-desc" id="tunDescText">接管全系统 TCP/UDP/DNS，彻底堵死 WebRTC 与 DNS 泄露</span>
+              </div>
+              <button type="button" class="meta-link hidden" id="elevateAdminBtn">以管理员身份重启</button>
+            </div>
+
+            <div class="protection-item">
+              <label class="switch">
+                <input type="checkbox" id="webrtcGuardSwitch" />
+                <span class="slider"></span>
+              </label>
+              <div class="protection-text">
+                <span class="protection-title">浏览器 WebRTC 防护</span>
+                <span class="protection-desc">禁止 Chrome / Edge 绕过代理直连 UDP（开关后重启浏览器生效）</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-bar">
+          <h2 class="section-heading">我的节点</h2>
+          <div class="section-actions">
+            <button type="button" class="ghost-btn" id="pingAllBtn">全部测速</button>
+            <button type="button" class="ghost-btn" id="openImportBtn">导入链接</button>
+            <button type="button" class="subtle-accent-btn" id="goDeployBtn">+ 部署新 VPS</button>
+          </div>
+        </div>
+
+        <div class="node-list" id="nodeList">
+          <!-- 动态渲染 -->
+        </div>
+      </section>
+
+      <!-- 视图 2：一键部署 VPS -->
+      <section class="view" id="view-deploy" aria-label="一键部署 VPS">
+        <div class="view-header">
+          <h1 class="view-title">一键部署自建节点</h1>
+          <p class="view-desc">支持丽萨主机、搬瓦工、DMIT、Vultr、AWS、Oracle 等任意 Linux VPS。无需域名，自动启用 BBR 加速与安全伪装。</p>
+        </div>
+
+        <!-- 智能粘贴区 -->
+        <div class="paste-box">
+          <label class="field-label" for="smartPasteInput">快速识别（直接粘贴商家后台发来的整段服务器信息）</label>
+          <div class="paste-row">
+            <textarea id="smartPasteInput" rows="2" placeholder="示例：IP地址：45.12.34.56  SSH端口：22  用户名：root  密码：Abc123!@#"></textarea>
+            <button type="button" class="ghost-btn" id="parsePasteBtn">识别并填入</button>
+          </div>
+        </div>
+
+        <!-- 部署表单 -->
+        <form class="deploy-form" id="deployForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="vpsHost">服务器 IP 地址</label>
+              <input type="text" id="vpsHost" placeholder="例如 45.123.45.67" autocomplete="off" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="vpsPort">SSH 端口</label>
+              <input type="number" id="vpsPort" value="22" min="1" max="65535" required />
+            </div>
+            <div class="field">
+              <label class="field-label" for="vpsUser">SSH 用户名</label>
+              <input type="text" id="vpsUser" value="root" autocomplete="off" required />
+            </div>
+            <div class="field">
+              <label class="field-label">登录方式</label>
+              <div class="segmented segmented-full" id="authTypeSwitch">
+                <button type="button" class="seg-btn active" data-auth="password">密码登录</button>
+                <button type="button" class="seg-btn" data-auth="key">SSH 密钥</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field" id="passwordFieldWrap">
+              <label class="field-label" for="vpsPassword">SSH 密码</label>
+              <div class="input-with-action">
+                <input type="password" id="vpsPassword" placeholder="输入服务器 root 密码" autocomplete="off" />
+                <button type="button" class="inline-action" id="togglePwdBtn">显示</button>
+              </div>
+            </div>
+            <div class="field hidden" id="keyFieldWrap">
+              <label class="field-label" for="sshKeySelect">SSH 私钥（已自动检索本机 ~/.ssh / 下载 / 桌面）</label>
+              <div class="input-with-action">
+                <select id="sshKeySelect">
+                  <option value="">正在检索本机私钥...</option>
+                </select>
+                <button type="button" class="inline-action" id="scanKeysBtn">重扫</button>
+                <button type="button" class="inline-action" id="pickKeyBtn">浏览</button>
+                <button type="button" class="inline-action accent-inline" id="genKeyBtn">生成新密钥</button>
+              </div>
+              <div class="key-extra-row">
+                <input type="password" id="vpsKeyPassphrase" placeholder="私钥口令 Passphrase（未加密请留空）" autocomplete="off" />
+                <button type="button" class="inline-action hidden" id="copyPubKeyBtn">复制公钥</button>
+              </div>
+              <p class="field-hint hidden" id="keyHintText"></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="vpsName">节点备注名（选填）</label>
+              <input type="text" id="vpsName" placeholder="例如 丽萨美国双ISP" autocomplete="off" />
+            </div>
+          </div>
+
+          <!-- 折叠高级选项 -->
+          <details class="advanced-disclosure">
+            <summary>高级选项（小白保持默认即可）</summary>
+            <div class="form-grid advanced-grid">
+              <div class="field">
+                <label class="field-label" for="advListenPort">节点端口（留空自动分配高位安全端口，避开易封锁的 443）</label>
+                <input type="number" id="advListenPort" placeholder="自动（推荐 20000~49999）" min="1" max="65535" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="advSni">伪装目标域名（SNI）</label>
+                <select id="advSni">
+                  <option value="www.microsoft.com">www.microsoft.com（推荐）</option>
+                  <option value="www.apple.com">www.apple.com</option>
+                  <option value="www.icloud.com">www.icloud.com</option>
+                  <option value="swdist.apple.com">swdist.apple.com</option>
+                  <option value="www.yahoo.com">www.yahoo.com</option>
+                </select>
+              </div>
+            </div>
+          </details>
+
+          <div class="form-footer">
+            <p class="security-note">安全承诺：SSH 密码仅在本次部署时使用，绝不保存到硬盘或上传至任何第三方。</p>
+            <div class="form-actions">
+              <button type="button" class="ghost-btn" id="testSshBtn">先测试 SSH</button>
+              <button type="submit" class="primary-cta" id="startDeployBtn">开始一键部署</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- 部署进度区 -->
+        <div class="deploy-progress hidden" id="deployProgress">
+          <div class="progress-header">
+            <h2 class="section-heading" id="deployProgressTitle">正在部署节点...</h2>
+            <span class="progress-status" id="deployProgressStatus">进行中</span>
+          </div>
+          <ol class="step-list" id="deployStepList">
+            <li data-step="1"><span class="step-dot"></span><span>连接 VPS 服务器</span></li>
+            <li data-step="2"><span class="step-dot"></span><span>检测 Linux 系统与 CPU 架构</span></li>
+            <li data-step="3"><span class="step-dot"></span><span>开启 BBR 网络加速</span></li>
+            <li data-step="4"><span class="step-dot"></span><span>安装服务端核心并生成专属加密密钥</span></li>
+            <li data-step="5"><span class="step-dot"></span><span>写入配置、放行防火墙并设置开机自启</span></li>
+            <li data-step="6"><span class="step-dot"></span><span>验证节点运行状态</span></li>
+          </ol>
+
+          <div class="deploy-result hidden" id="deployResultBar">
+            <p class="deploy-result-text" id="deployResultText"></p>
+            <div class="deploy-result-actions">
+              <button type="button" class="ghost-btn" id="resultQrBtn">手机扫码连接</button>
+              <button type="button" class="primary-cta" id="resultConnectBtn">立即连接上网</button>
+            </div>
+          </div>
+
+          <details class="log-disclosure" id="logDisclosure">
+            <summary>查看详细部署日志</summary>
+            <pre class="terminal-log" id="deployLog"></pre>
+          </details>
+        </div>
+      </section>
+
+      <!-- 视图 3：手机扫码与帮助 -->
+      <section class="view" id="view-mobile" aria-label="手机扫码与帮助">
+        <div class="view-header">
+          <h1 class="view-title">手机扫码与跨设备使用</h1>
+          <p class="view-desc">一台 VPS 部署完成后，电脑端可直接一键连接，手机端扫描下方二维码即可同时使用。</p>
+        </div>
+
+        <div class="mobile-layout">
+          <div class="qr-panel">
+            <div class="field">
+              <label class="field-label" for="mobileNodeSelect">选择要分享的节点</label>
+              <select id="mobileNodeSelect"></select>
+            </div>
+
+            <div class="qr-stage" id="mobileQrStage">
+              <p class="empty-hint">还没有可用节点，请先在「一键部署 VPS」中完成部署。</p>
+            </div>
+
+            <div class="share-actions hidden" id="mobileShareActions">
+              <button type="button" class="primary-cta" id="mobileCopyUriBtn">复制 VLESS 节点链接</button>
+              <button type="button" class="ghost-btn" id="mobileCopyJsonBtn">复制 sing-box 配置</button>
+            </div>
+          </div>
+
+          <div class="guide-panel">
+            <h2 class="section-heading">安卓手机如何连接</h2>
+            <ol class="guide-steps">
+              <li>在安卓手机安装免费开源客户端 <strong>v2rayNG</strong>（或 <strong>sing-box</strong>）。</li>
+              <li>打开 v2rayNG，点击右上角 <strong>+</strong> 号，选择「扫描二维码」。</li>
+              <li>对准左侧二维码扫一下，选中新出现的节点，点击右下角开关即可连上。</li>
+            </ol>
+
+            <hr class="divider" />
+
+            <h2 class="section-heading">苹果手机（iPhone）如何连接</h2>
+            <ol class="guide-steps">
+              <li>使用海外 Apple ID 在 App Store 安装 <strong>Shadowrocket</strong>（小火箭）或 <strong>sing-box</strong>。</li>
+              <li>点击左上角扫码图标，扫左侧二维码后打开开关即可使用。</li>
+            </ol>
+
+            <hr class="divider" />
+
+            <h2 class="section-heading">常见问题</h2>
+            <p class="guide-note">如果软件异常关闭导致电脑无法打开网页，请点击左下角「设置与网络修复」里的「一键重置系统代理」即可立刻恢复正常网络。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 弹窗：二维码分享 -->
+  <div class="modal-backdrop hidden" id="qrModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+      <div class="modal-header">
+        <h2 class="section-heading" id="qrModalTitle">手机扫码连接</h2>
+        <button type="button" class="close-btn" data-close="qrModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body qr-modal-body">
+        <img id="qrModalImg" alt="节点二维码" class="qr-img" />
+        <p class="modal-hint">使用安卓 v2rayNG / sing-box 或 iPhone Shadowrocket 扫码即可导入。</p>
+        <textarea id="qrModalUri" class="mono-textarea" rows="3" readonly></textarea>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="qrModalCopyJson">复制 sing-box JSON</button>
+          <button type="button" class="primary-cta" id="qrModalCopyUri">复制节点链接</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：导入已有链接 -->
+  <div class="modal-backdrop hidden" id="importModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+      <div class="modal-header">
+        <h2 class="section-heading" id="importModalTitle">导入已有 VLESS 链接</h2>
+        <button type="button" class="close-btn" data-close="importModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="importUriInput">粘贴标准 vless:// 链接</label>
+        <textarea id="importUriInput" class="mono-textarea" rows="4" placeholder="vless://uuid@ip:443?security=reality&...#我的节点"></textarea>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" data-close="importModal">取消</button>
+          <button type="button" class="primary-cta" id="confirmImportBtn">导入节点</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：重命名节点 -->
+  <div class="modal-backdrop hidden" id="renameModal">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+      <div class="modal-header">
+        <h2 class="section-heading" id="renameModalTitle">修改节点名称</h2>
+        <button type="button" class="close-btn" data-close="renameModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label class="field-label" for="renameInput">新名称</label>
+          <input type="text" id="renameInput" placeholder="输入节点名称" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" data-close="renameModal">取消</button>
+          <button type="button" class="primary-cta" id="confirmRenameBtn">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：设置与网络修复 -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <h2 class="section-heading" id="settingsModalTitle">设置与网络修复</h2>
+        <button type="button" class="close-btn" data-close="settingsModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">关闭窗口时最小化到系统托盘</div>
+            <div class="setting-desc">保持后台连接不断开，可从右下角托盘图标彻底退出。</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingTray" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">本地混合代理端口（HTTP / SOCKS5）</div>
+            <div class="setting-desc">默认 17890（若被其他软件占用会自动顺延换空闲端口）。</div>
+          </div>
+          <input type="number" id="settingPort" class="port-input" value="17890" min="1024" max="65535" />
+        </div>
+
+        <hr class="divider" />
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">修复 Windows 系统代理</div>
+            <div class="setting-desc">如果异常退出后浏览器无法上网，点击此处立即恢复直连。</div>
+          </div>
+          <button type="button" class="danger-ghost-btn" id="resetProxyBtn">一键重置代理</button>
+        </div>
+
+        <div class="modal-actions">
+          <span class="version-label" id="appVersionText">NodeSwift v1.0.0</span>
+          <button type="button" class="primary-cta" id="saveSettingsBtn">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
