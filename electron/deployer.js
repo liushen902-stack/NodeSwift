@@ -390,10 +390,10 @@ async function deployVps(params, emit) {
     if (isRoot) {
       remoteCmd = `echo ${shellEscapeSingle(scriptB64)} | base64 -d | bash`;
     } else if (params.authType !== 'key' && params.password) {
-      remoteCmd = `echo ${shellEscapeSingle(scriptB64)} | base64 -d > /tmp/nodeswift-setup.sh && sudo -S -p '' bash /tmp/nodeswift-setup.sh; RET=$?; rm -f /tmp/nodeswift-setup.sh; exit $RET`;
+      remoteCmd = `TMP_NS="$(mktemp)" && chmod 600 "$TMP_NS" && echo ${shellEscapeSingle(scriptB64)} | base64 -d > "$TMP_NS" && sudo -S -p '' bash "$TMP_NS"; RET=$?; rm -f "$TMP_NS"; exit $RET`;
       stdinData = `${params.password}\n`;
     } else {
-      remoteCmd = `echo ${shellEscapeSingle(scriptB64)} | base64 -d > /tmp/nodeswift-setup.sh && sudo -n bash /tmp/nodeswift-setup.sh; RET=$?; rm -f /tmp/nodeswift-setup.sh; exit $RET`;
+      remoteCmd = `TMP_NS="$(mktemp)" && chmod 600 "$TMP_NS" && echo ${shellEscapeSingle(scriptB64)} | base64 -d > "$TMP_NS" && sudo -n bash "$TMP_NS"; RET=$?; rm -f "$TMP_NS"; exit $RET`;
     }
 
     let currentStep = 1;

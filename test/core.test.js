@@ -181,8 +181,12 @@ test('buildRemoteDeployScript renders valid bash syntax without unescaped JS var
   assert.ok(script.includes("cat > /etc/systemd/system/sing-box.service <<'EOF'"));
   assert.ok(script.includes('ExecReload=/bin/kill -HUP $MAINPID'));
 
-  const gitBash = 'C:\\Users\\Administrator\\AppData\\Local\\Programs\\Git\\bin\\bash.exe';
-  if (fs.existsSync(gitBash)) {
+  const bashCandidates = [
+    path.join(os.homedir(), 'AppData', 'Local', 'Programs', 'Git', 'bin', 'bash.exe'),
+    'C:\\Program Files\\Git\\bin\\bash.exe'
+  ];
+  const gitBash = bashCandidates.find((p) => fs.existsSync(p));
+  if (gitBash) {
     const tmpFile = path.join(os.tmpdir(), `nodeswift-syntax-${Date.now()}.sh`);
     fs.writeFileSync(tmpFile, script, 'utf8');
     try {
